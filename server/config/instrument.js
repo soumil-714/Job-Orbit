@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/node"
 import  {nodeProfilingIntegration}  from "@sentry/profiling-node"
 
 Sentry.init({
-  dsn: "https://d9ea7b164c486c42a06d7b1187ac294d@o4510974555324416.ingest.us.sentry.io/4510992008347648",
+  dsn: "",
   integrations: [
     nodeProfilingIntegration(),
     
@@ -21,3 +21,6 @@ Sentry.startSpan({
 }, () => {
   // The code executed here will be profiled
 });
+
+
+// https://d9ea7b164c486c42a06d7b1187ac294d@o4510974555324416.ingest.us.sentry.io/4510992008347648

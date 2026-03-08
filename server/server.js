@@ -6,7 +6,6 @@ import connectDB from './config/db.js'
 import * as Sentry from "@sentry/node";
 import { clerkWebhooks } from './controllers/webhooks.js'
 
-
 // Initialize Express
 const app = express()
 
@@ -16,15 +15,20 @@ connectDB()
 
 // Middlewares
 app.use(cors())
-app.use(express.json())
 
+// Clerk webhook needs RAW body
+app.use('/webhooks/clerk', express.raw({ type: 'application/json' }))
+
+// Other routes can use JSON
+app.use(express.json())
 
 // Routes
 app.get('/', (req, res) => res.send("API Working"))
+app.post('/webhooks/clerk', clerkWebhooks)
+
 app.get("/debug-sentry", function mainHandler(req, res) {
   throw new Error("My first Sentry error!");
 });
-app.post('/webhooks', clerkWebhooks)
 
 // Port
 const PORT = process.env.PORT || 5000

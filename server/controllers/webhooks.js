@@ -5,56 +5,73 @@ import User from "../models/User.js";
 export const clerkWebhooks = async (req, res) => {
     try {
 
-        // Create a Svix instance with clerk webhook secret.
+        console.log("Webhook received");
+
+        console.log("Headers received:", req.headers);
+
         const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
 
-        // Verifying Headers
-        await whook.verify(JSON.stringify(req.body), {
-            "svix-id": req.headers["svix-id"],
-            "svix-timestamp": req.headers["svix-timestamp"],
-            "svix-signature": req.headers["svix-signature"]
-        })
+        const headers = {
+            "svix-id": req.headers["svix-id"] || req.headers["Svix-Id"],
+            "svix-timestamp": req.headers["svix-timestamp"] || req.headers["Svix-Timestamp"],
+            "svix-signature": req.headers["svix-signature"] || req.headers["Svix-Signature"]
+        };
 
-        // Getting Data from request body
-        const { data, type } = req.body
+const evt = whook.verify(req.body, headers);
 
-        // Switch Cases for differernt Events
+        const { data, type } = evt
+
+        console.log("Event Type:", type)
+
         switch (type) {
+
             case 'user.created': {
 
-                const userData = {
-                    _id: data.id,
-                    email: data.email_addresses[0].email_address,
-                    name: data.first_name + " " + data.last_name,
-                    image: data.image_url,
-                    resume: ''
-                }
-                await User.create(userData)
-                res.json({})
-                break;
+                const email = data.email_addresses?.find(
+                    email => email.id === data.primary_email_address_id
+                     )?.email_address || "noemail@example.com";
+
+                    const userData = {
+                        _id: data.id,
+                        email: email,
+                        name: `${data.first_name || ""} ${data.last_name || ""}`,
+                        image: data.image_url,
+                        resume: ''
+                    }
+
+                    await User.create(userData)
+
+                    return res.json({ success: true })
             }
 
             case 'user.updated': {
+
                 const userData = {
                     email: data.email_addresses[0].email_address,
                     name: data.first_name + " " + data.last_name,
                     image: data.image_url,
                 }
+
                 await User.findByIdAndUpdate(data.id, userData)
-                res.json({})
-                break;
+
+                return res.json({ success: true })
             }
 
             case 'user.deleted': {
+
                 await User.findByIdAndDelete(data.id)
-                res.json({})
-                break;
+
+                return res.json({ success: true })
             }
+
             default:
-                break;
+                return res.json({ message: "Event ignored" })
         }
 
     } catch (error) {
+
+        console.log(error)
+
         res.json({ success: false, message: error.message })
     }
 }
