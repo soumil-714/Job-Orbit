@@ -17,7 +17,7 @@ export const clerkWebhooks = async (req, res) => {
             "svix-signature": req.headers["svix-signature"] || req.headers["Svix-Signature"]
         };
 
-const evt = whook.verify(req.body, headers);
+const evt = whook.verify(req.body.toString(), headers);
 
         const { data, type } = evt
 

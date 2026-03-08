@@ -17,14 +17,14 @@ connectDB()
 app.use(cors())
 
 // Clerk webhook needs RAW body
-app.use('/webhooks/clerk', express.raw({ type: 'application/json' }))
+app.use("/webhooks", express.raw({ type: "application/json" }));
 
 // Other routes can use JSON
 app.use(express.json())
 
 // Routes
 app.get('/', (req, res) => res.send("API Working"))
-app.post('/webhooks/clerk', clerkWebhooks)
+app.post('/webhooks', clerkWebhooks)
 
 app.get("/debug-sentry", function mainHandler(req, res) {
   throw new Error("My first Sentry error!");
@@ -38,3 +38,5 @@ Sentry.setupExpressErrorHandler(app);
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 })
+
+export default app
