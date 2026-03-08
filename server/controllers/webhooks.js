@@ -29,21 +29,27 @@ const evt = whook.verify(req.body.toString(), headers);
 
             case 'user.created': {
 
+                console.log("Creating new user in MongoDB");
+
                 const email = data.email_addresses?.find(
-                    email => email.id === data.primary_email_address_id
-                     )?.email_address || "noemail@example.com";
+                email => email.id === data.primary_email_address_id
+                )?.email_address || "noemail@example.com";
 
-                    const userData = {
-                        _id: data.id,
-                        email: email,
-                        name: `${data.first_name || ""} ${data.last_name || ""}`,
-                        image: data.image_url,
-                        resume: ''
-                    }
+                const userData = {
+                 _id: data.id,
+                email: email,
+                name: `${data.first_name || ""} ${data.last_name || ""}`,
+                image: data.image_url,
+                resume: ''
+                };
 
-                    await User.create(userData)
+                console.log("User Data:", userData);
 
-                    return res.json({ success: true })
+                await User.create(userData);
+
+                console.log("User saved successfully");
+
+                return res.json({ success: true });
             }
 
             case 'user.updated': {
