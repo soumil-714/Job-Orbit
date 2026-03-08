@@ -19,7 +19,7 @@ export const clerkWebhooks = async (req, res) => {
             "svix-signature": req.headers["svix-signature"] || req.headers["Svix-Signature"]
         };
 
-const evt = whook.verify(req.body.toString(), headers);
+        const evt = whook.verify(req.body.toString(), headers);
 
         const { data, type } = evt
 
@@ -29,27 +29,27 @@ const evt = whook.verify(req.body.toString(), headers);
 
             case 'user.created': {
 
-                console.log("Creating new user in MongoDB");
+                console.log("Creating user...");
 
                 const email = data.email_addresses?.find(
-                email => email.id === data.primary_email_address_id
+                    email => email.id === data.primary_email_address_id
                 )?.email_address || "noemail@example.com";
 
                 const userData = {
-                 _id: data.id,
-                email: email,
-                name: `${data.first_name || ""} ${data.last_name || ""}`,
-                image: data.image_url,
-                resume: ''
+                    _id: data.id,
+                    email: email,
+                    name: `${data.first_name || ""} ${data.last_name || ""}`,
+                    image: data.image_url,
+                    resume: ''
                 };
 
                 console.log("User Data:", userData);
 
-                await User.create(userData);
+                const newUser = await User.create(userData);
 
-                console.log("User saved successfully");
+                console.log("User inserted:", newUser);
 
-                return res.json({ success: true });
+                return res.json({ success: true })
             }
 
             case 'user.updated': {
