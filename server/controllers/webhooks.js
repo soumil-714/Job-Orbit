@@ -1,13 +1,15 @@
 import { Webhook } from "svix";
 import User from "../models/User.js";
+import connectDB from "../config/db.js";
 
 // API Controller Function to Manage Clerk User with database
 export const clerkWebhooks = async (req, res) => {
     try {
 
+        await connectDB();
         console.log("Webhook received");
-
-        console.log("Headers received:", req.headers);
+        console.log("Event Type:", type);
+        console.log("User Data:", data);
 
         const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
 
