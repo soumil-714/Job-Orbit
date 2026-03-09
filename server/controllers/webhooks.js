@@ -1,82 +1,71 @@
 import { Webhook } from "svix";
 import User from "../models/User.js";
-import connectDB from "../config/db.js";
 
+// API Controller Function to Manage Clerk User with database
 export const clerkWebhooks = async (req, res) => {
-  try {
+    try {
 
-    await connectDB();
+        console.log("Webhook received");
 
-    console.log("Webhook received");
+        const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
+        // Verify Header
 
-    const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET);
+        await whook.verify(JSON.stringify(req.body),{
+            "svik-id" : req.headers["svik-id"],
+            "svik-timestamp" : req.headers["svik-timestamp"],
+            "svik-signature" : req.headers["svik-signature"]
+        })
 
-    const headers = {
-      "svix-id": req.headers["svix-id"] || req.headers["Svix-Id"],
-      "svix-timestamp": req.headers["svix-timestamp"] || req.headers["Svix-Timestamp"],
-      "svix-signature": req.headers["svix-signature"] || req.headers["Svix-Signature"]
-    };
+        // Getting data from request body
+        const { data, type } = req.body
 
-    const evt = whook.verify(req.body.toString(), headers);
+        console.log("Event Type:", type)
 
-    const { data, type } = evt;
+        switch (type) {
 
-    console.log("Event Type:", type);
-    console.log("User Data:", data);
+            case 'user.created': {
 
-    switch (type) {
+                const userData = {
+                    _id: data.id,
+                    email: data.email_addresses[0].email_address,
+                    name: data.first_name + " " + data.last_name,
+                    image: data.image_url,
+                    resume: ''
+                }
 
-      case "user.created": {
+                await User.create(userData)
+                res.json({})
+                break;
+            }
 
-        console.log("Creating user...");
+            case 'user.updated': {
 
-        const email = data.email_addresses?.find(
-          email => email.id === data.primary_email_address_id
-        )?.email_address || "noemail@example.com";
+                const userData = {
+                    email: data.email_addresses[0].email_address,
+                    name: data.first_name + " " + data.last_name,
+                    image: data.image_url,
+                }
 
-        const userData = {
-          _id: data.id,
-          email: email,
-          name: `${data.first_name || ""} ${data.last_name || ""}`,
-          image: data.image_url,
-          resume: ""
-        };
+                await User.findByIdAndUpdate(data.id, userData)
+                res.json({})
+                break;  
+            }
 
-        const newUser = await User.create(userData);
+            case 'user.deleted': {
 
-        console.log("User inserted:", newUser);
+                await User.findByIdAndDelete(data.id)
+                res.json({})
+                break;
+            }
 
-        return res.json({ success: true });
-      }
+            default:
+                return res.json({ message: "Event ignored" })
+        }
 
-      case "user.updated": {
+    } catch (error) {
 
-        const userData = {
-          email: data.email_addresses[0].email_address,
-          name: data.first_name + " " + data.last_name,
-          image: data.image_url
-        };
+        console.log(error)
 
-        await User.findByIdAndUpdate(data.id, userData);
-
-        return res.json({ success: true });
-      }
-
-      case "user.deleted": {
-
-        await User.findByIdAndDelete(data.id);
-
-        return res.json({ success: true });
-      }
-
-      default:
-        return res.json({ message: "Event ignored" });
+        res.json({ success: false, message: error.message })
     }
-
-  } catch (error) {
-
-    console.log("Webhook Error:", error);
-
-    return res.json({ success: false, message: error.message });
-  }
-};
+}
