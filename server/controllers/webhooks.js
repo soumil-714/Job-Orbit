@@ -11,9 +11,9 @@ export const clerkWebhooks = async (req, res) => {
         // Verify Header
 
         await whook.verify(JSON.stringify(req.body),{
-            "svik-id" : req.headers["svik-id"],
-            "svik-timestamp" : req.headers["svik-timestamp"],
-            "svik-signature" : req.headers["svik-signature"]
+            "svix-id" : req.headers["svix-id"],
+            "svix-timestamp" : req.headers["svix-timestamp"],
+            "svix-signature" : req.headers["svix-signature"]
         })
 
         // Getting data from request body
