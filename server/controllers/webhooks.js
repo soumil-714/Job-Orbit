@@ -25,30 +25,41 @@ export const clerkWebhooks = async (req, res) => {
 
             case 'user.created': {
 
-                const userData = {
-                    _id: data.id,
-                    email: data.email_addresses[0].email_address,
-                    name: data.first_name + " " + data.last_name,
-                    image: data.image_url,
-                    resume: ''
-                }
+                    const email = data.email_addresses?.[0]?.email_address;
 
-                await User.create(userData)
-                res.json({})
-                break;
+                    if (!email) {
+                        console.log("Email missing in webhook:", data);
+                        return res.json({ message: "Email missing" });
+                    }
+
+                    const userData = {
+                        _id: data.id,
+                        email: email,
+                        name: data.first_name + " " + data.last_name,
+                        image: data.image_url,
+                        resume: ''
+                    }
+
+                    await User.create(userData)
+
+                    res.json({})
+                    break;
             }
 
             case 'user.updated': {
 
-                const userData = {
-                    email: data.email_addresses[0].email_address,
-                    name: data.first_name + " " + data.last_name,
-                    image: data.image_url,
-                }
+                    const email = data.email_addresses?.[0]?.email_address;
 
-                await User.findByIdAndUpdate(data.id, userData)
-                res.json({})
-                break;  
+                    const userData = {
+                        email: email,
+                        name: data.first_name + " " + data.last_name,
+                        image: data.image_url,
+                    }
+
+                    await User.findByIdAndUpdate(data.id, userData)
+
+                    res.json({})
+                    break;
             }
 
             case 'user.deleted': {
