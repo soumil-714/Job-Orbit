@@ -57,62 +57,115 @@ const AddJob = () => {
     }, [])
 
     return (
-        <form onSubmit={onSubmitHandler} className='container p-4 flex flex-col w-full items-start gap-3'>
+  <div className='w-full min-h-screen bg-gray-50 py-10'>
+    
+    <form
+      onSubmit={onSubmitHandler}
+      className='max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-md border flex flex-col gap-6'
+    >
 
-            <div className='w-full'>
-                <p className='mb-2'>Job Title</p>
-                <input type="text" placeholder='Type here'
-                    onChange={e => setTitle(e.target.value)} value={title}
-                    required
-                    className='w-full max-w-lg px-3 py-2 border-2 border-gray-300 rounded'
-                />
-            </div>
+      <h2 className='text-3xl font-bold text-gray-800 mb-2'>
+        Post a New Job
+      </h2>
 
-            <div className='w-full max-w-lg'>
-                <p className='my-2'>Job Description</p>
-                <div ref={editorRef}>
+      {/* Job Title */}
+      <div>
+        <label className='block mb-2 font-medium text-gray-700'>
+          Job Title
+        </label>
+        <input
+          type="text"
+          placeholder='e.g. Frontend Developer'
+          onChange={e => setTitle(e.target.value)}
+          value={title}
+          required
+          className='w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition'
+        />
+      </div>
 
-                </div>
-            </div>
+      {/* Job Description */}
+      <div>
+        <label className='block mb-2 font-medium text-gray-700'>
+          Job Description
+        </label>
+        <div
+          ref={editorRef}
+          className='bg-white border rounded-lg min-h-[180px] p-2'
+        ></div>
+      </div>
 
-            <div className='flex flex-col sm:flex-row gap-2 w-full sm:gap-8'>
+      {/* Select Row */}
+      <div className='grid grid-cols-1 sm:grid-cols-3 gap-5'>
 
-                <div>
-                    <p className='mb-2'>Job Category</p>
-                    <select className='w-full px-3 py-2 border-2 border-gray-300 rounded' onChange={e => setCategory(e.target.value)}>
-                        {JobCategories.map((category, index) => (
-                            <option key={index} value={category}>{category}</option>
-                        ))}
-                    </select>
-                </div>
+        <div>
+          <label className='block mb-2 font-medium text-gray-700'>
+            Category
+          </label>
+          <select
+            className='w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500'
+            onChange={e => setCategory(e.target.value)}
+          >
+            {JobCategories.map((category, index) => (
+              <option key={index} value={category}>{category}</option>
+            ))}
+          </select>
+        </div>
 
-                <div>
-                    <p className='mb-2'>Job Location</p>
-                    <select className='w-full px-3 py-2 border-2 border-gray-300 rounded' onChange={e => setLocation(e.target.value)}>
-                        {JobLocations.map((location, index) => (
-                            <option key={index} value={location}>{location}</option>
-                        ))}
-                    </select>
-                </div>
+        <div>
+          <label className='block mb-2 font-medium text-gray-700'>
+            Location
+          </label>
+          <select
+            className='w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500'
+            onChange={e => setLocation(e.target.value)}
+          >
+            {JobLocations.map((location, index) => (
+              <option key={index} value={location}>{location}</option>
+            ))}
+          </select>
+        </div>
 
-                <div>
-                    <p className='mb-2'>Job Level</p>
-                    <select className='w-full px-3 py-2 border-2 border-gray-300 rounded' onChange={e => setLevel(e.target.value)}>
-                        <option value="Beginner level">Beginner level</option>
-                        <option value="Intermediate level">Intermediate level</option>
-                        <option value="Senior level">Senior level</option>
-                    </select>
-                </div>
+        <div>
+          <label className='block mb-2 font-medium text-gray-700'>
+            Experience Level
+          </label>
+          <select
+            className='w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500'
+            onChange={e => setLevel(e.target.value)}
+          >
+            <option value="Beginner level">Beginner</option>
+            <option value="Intermediate level">Intermediate</option>
+            <option value="Senior level">Senior</option>
+          </select>
+        </div>
 
-            </div>
-            <div>
-                <p className='mb-2'>Job Salary</p>
-                <input min={0} className='w-full px-3 py-2 border-2 border-gray-300 rounded sm:w-[120px]' onChange={e => setSalary(e.target.value)} type="Number" placeholder='2500' />
-            </div>
+      </div>
 
-            <button className='w-28 py-3 mt-4 bg-black text-white rounded'>ADD</button>
-        </form>
-    )
+      {/* Salary */}
+      <div>
+        <label className='block mb-2 font-medium text-gray-700'>
+          Salary (Monthly)
+        </label>
+        <input
+          min={0}
+          type="number"
+          placeholder='e.g. 25000'
+          onChange={e => setSalary(e.target.value)}
+          className='w-full sm:w-40 px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500'
+        />
+      </div>
+
+      {/* Submit */}
+      <button
+        className='mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow transition'
+      >
+        Post Job
+      </button>
+
+    </form>
+
+  </div>
+)
 }
 
 export default AddJob

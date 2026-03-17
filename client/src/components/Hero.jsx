@@ -4,59 +4,105 @@ import { AppContext } from '../context/AppContext'
 
 const Hero = () => {
 
-    const { setSearchFilter, setIsSearched } = useContext(AppContext)
+  const { setSearchFilter, setIsSearched } = useContext(AppContext)
 
-    const titleRef = useRef(null)
-    const locationRef = useRef(null)
+  const titleRef = useRef(null)
+  const locationRef = useRef(null)
 
-    const onSearch = () => {
-        setSearchFilter({
-            title: titleRef.current.value,
-            location: locationRef.current.value
-        })
-        setIsSearched(true)
-    }
+  const onSearch = () => {
+    setSearchFilter({
+      title: titleRef.current.value,
+      location: locationRef.current.value
+    })
+    setIsSearched(true)
+  }
 
-    return (
-        <div className='container 2xl:px-20 mx-auto my-10'>
-            <div className='bg-gradient-to-r from-purple-800 to-purple-950 text-white py-16 text-center mx-2 rounded-xl'>
-                <h2 className='text-2xl md:text-3xl lg:text-4xl font-medium mb-4'>Over 10,000+ jobs to apply</h2>
-                <p className='mb-8 max-w-xl mx-auto text-sm font-light px-5'>Your Next Big Career Move Starts Right Here - Explore the Best Job Opportunities and Take the First Step Toward Your Future!</p>
-                <div className='flex items-center justify-between bg-white rounded text-gray-600 max-w-xl pl-4 mx-4 sm:mx-auto'>
-                    <div className='flex items-center'>
-                        <img className='h-4 sm:h-5' src={assets.search_icon} alt="" />
-                        <input type="text"
-                            placeholder='Search for jobs'
-                            className='max-sm:text-xs p-2 rounded outline-none w-full'
-                            ref={titleRef}
-                        />
-                    </div>
-                    <div className='flex items-center'>
-                        <img className='h-4 sm:h-5' src={assets.location_icon} alt="" />
-                        <input type="text"
-                            placeholder='Location'
-                            className='max-sm:text-xs p-2 rounded outline-none w-full'
-                            ref={locationRef}
-                        />
-                    </div>
-                    <button onClick={onSearch} className='bg-blue-600 px-6 py-2 rounded text-white m-1'>Search</button>
-                </div>
-            </div>
+  return (
+    <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500">
 
-            <div className='border border-gray-300 shadow-md mx-2 mt-5 p-6 rounded-md flex'>
-                <div className='flex justify-center gap-10 lg:gap-16 flex-wrap'>
-                    <p className='font-medium'>Trusted by</p>
-                    <img className='h-6' src={assets.microsoft_logo} alt="" />
-                    <img className='h-6' src={assets.walmart_logo} alt="" />
-                    <img className='h-6' src={assets.accenture_logo} alt="" />
-                    <img className='h-6' src={assets.samsung_logo} alt="" />
-                    <img className='h-6' src={assets.amazon_logo} alt="" />
-                    <img className='h-6' src={assets.adobe_logo} alt="" />
-                </div>
-            </div>
+      {/* glow background */}
+      <div className="absolute w-[500px] h-[500px] bg-white/20 blur-3xl rounded-full -top-40 -left-40"></div>
+      <div className="absolute w-[500px] h-[500px] bg-pink-400/30 blur-3xl rounded-full -bottom-40 -right-40"></div>
+
+      <div className="relative max-w-7xl mx-auto px-4 py-20">
+
+        {/* heading */}
+        <div className="text-center text-white max-w-3xl mx-auto">
+
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+            Discover Jobs That  
+            <span className="block text-yellow-300">
+              Shape Your Future
+            </span>
+          </h1>
+
+          <p className="mt-6 text-white/90 text-sm md:text-base">
+            Explore thousands of opportunities from top global companies.
+            Apply faster, track applications, and grow your career with JobOrbit.
+          </p>
 
         </div>
-    )
+
+        {/* search card */}
+        <div className="mt-12 bg-white rounded-2xl shadow-2xl p-4 md:p-6 flex flex-col md:flex-row gap-4 items-center max-w-4xl mx-auto">
+
+          <div className="flex items-center gap-3 w-full border rounded-xl px-4 py-3">
+            <img className="h-5 opacity-60" src={assets.search_icon} />
+            <input
+              ref={titleRef}
+              type="text"
+              placeholder="Job title, keyword..."
+              className="outline-none w-full"
+            />
+          </div>
+
+          <div className="flex items-center gap-3 w-full border rounded-xl px-4 py-3">
+            <img className="h-5 opacity-60" src={assets.location_icon} />
+            <input
+              ref={locationRef}
+              type="text"
+              placeholder="City or remote"
+              className="outline-none w-full"
+            />
+          </div>
+
+          <button
+            onClick={onSearch}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-3 rounded-xl font-semibold shadow transition w-full md:w-auto"
+          >
+            Search Jobs
+          </button>
+
+        </div>
+
+        {/* stats */}
+        {/* <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-14 text-white text-center max-w-4xl mx-auto">
+
+          <div>
+            <h3 className="text-3xl font-bold">10K+</h3>
+            <p className="text-white/80 text-sm">Jobs Posted</p>
+          </div>
+
+          <div>
+            <h3 className="text-3xl font-bold">8K+</h3>
+            <p className="text-white/80 text-sm">Active Candidates</p>
+          </div>
+
+          <div>
+            <h3 className="text-3xl font-bold">1.5K+</h3>
+            <p className="text-white/80 text-sm">Companies</p>
+          </div>
+
+          <div>
+            <h3 className="text-3xl font-bold">95%</h3>
+            <p className="text-white/80 text-sm">Success Rate</p>
+          </div>
+
+        </div> */}
+
+      </div>
+    </div>
+  )
 }
 
 export default Hero

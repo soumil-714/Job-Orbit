@@ -6,34 +6,77 @@ import { AppContext } from '../context/AppContext'
 
 const Navbar = () => {
 
-    const { openSignIn } = useClerk()
-    const { user } = useUser()
+  const { openSignIn } = useClerk()
+  const { user } = useUser()
 
-    const navigate = useNavigate()
+  const navigate = useNavigate()
 
-    const { setShowRecruiterLogin } = useContext(AppContext)
+  const { setShowRecruiterLogin } = useContext(AppContext)
 
-    return (
-        <div className='shadow py-4'>
-            <div className='container px-4 2xl:px-20 mx-auto flex justify-between items-center'>
-                <img onClick={() => navigate('/')} className='cursor-pointer' src={assets.logo} alt="" />
-                {
-                    user
-                        ? <div className='flex items-center gap-3'>
-                            <Link to={'/applications'}>Applied Jobs</Link>
-                            <p>|</p>
-                            <p className='max-sm:hidden'>Hi, {user.firstName + " " + user.lastName}</p>
-                            <UserButton />
-                        </div>
-                        : <div className='flex gap-4 max-sm:text-xs'>
-                            <button onClick={e => setShowRecruiterLogin(true)} className='text-gray-600'>Recruiter Login</button>
-                            <button onClick={e => openSignIn()} className='bg-blue-600 text-white px-6 sm:px-9 py-2 rounded-full'>Login</button>
-                        </div>
-                }
+  return (
+    <div className="sticky top-0 z-50">
+
+      <div className="bg-white/70 backdrop-blur-xl border-b border-white/20 shadow-sm">
+
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+
+          {/* LOGO */}
+          <img
+            onClick={() => navigate('/')}
+            src={assets.job_orbit_logo}
+            className="w-36 cursor-pointer"
+            alt="JobOrbit"
+          />
+
+          {/* RIGHT */}
+          {user ? (
+            <div className="flex items-center gap-6">
+
+              <Link
+                to="/applications"
+                className="relative font-medium text-gray-600 hover:text-indigo-600 transition
+                after:content-[''] after:absolute after:w-0 after:h-[2px] after:bg-indigo-600
+                after:left-0 after:-bottom-1 hover:after:w-full after:transition-all"
+              >
+                Applied Jobs
+              </Link>
+
+              <div className="hidden sm:flex items-center gap-2 text-gray-600">
+                <span className="text-sm">Welcome</span>
+                <span className="font-semibold text-gray-800">
+                  {user.firstName}
+                </span>
+              </div>
+
+              <UserButton />
 
             </div>
+          ) : (
+            <div className="flex items-center gap-4">
+
+              <button
+                onClick={() => setShowRecruiterLogin(true)}
+                className="font-medium text-gray-600 hover:text-indigo-600 transition"
+              >
+                Recruiter
+              </button>
+
+              <button
+                onClick={() => openSignIn()}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-full font-semibold shadow-md transition"
+              >
+                Login
+              </button>
+
+            </div>
+          )}
+
         </div>
-    )
+
+      </div>
+
+    </div>
+  )
 }
 
 export default Navbar

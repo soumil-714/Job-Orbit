@@ -1,217 +1,209 @@
-// import { useContext, useEffect, useState } from 'react'
-// import { assets } from '../assets/assets'
-// import { AppContext } from '../context/AppContext'
-// // import axios from 'axios'
-// import { toast } from 'react-toastify'
-// import Loading from '../components/Loading'
-// import { viewApplicationsPageData } from '../assets/assets'
-
-// const ViewApplications = () => {
-
-//   const { backendUrl, companyToken } = useContext(AppContext)
-
-//   const [applicants, setApplicants] = useState(viewApplicationsPageData)
-
-//   // Function to fetch company Job Applications data 
-//   const fetchCompanyJobApplications = async () => {
-
-//     try {
-
-//       const { data } = await axios.get(backendUrl + '/api/company/applicants',
-//         { headers: { token: companyToken } }
-//       )
-
-//       if (data.success) {
-//         setApplicants(data.applications.reverse())
-//       } else {
-//         toast.error(data.message)
-//       }
-
-//     } catch (error) {
-//       toast.error(error.message)
-//     }
-
-//   }
-
-//   // Function to Update Job Applications Status 
-//   const changeJobApplicationStatus = async (id, status) => {
-//     try {
-
-//       const { data } = await axios.post(backendUrl + '/api/company/change-status',
-//         { id, status },
-//         { headers: { token: companyToken } }
-//       )
-
-//       if (data.success) {
-//         fetchCompanyJobApplications()
-//       } else {
-//         toast.error(data.message)
-//       }
-
-//     } catch (error) {
-//       toast.error(error.message)
-//     }
-//   }
-
-//   useEffect(() => {
-//     if (companyToken) {
-//       fetchCompanyJobApplications()
-//     }
-//   }, [companyToken])
-
-//   return applicants ? applicants.length === 0 ? (
-//     <div className='flex items-center justify-center h-[70vh]'>
-//       <p className='text-xl sm:text-2xl'>No Applications Available</p>
-//     </div>
-//   ) : (
-//     <div className='container mx-auto p-4'>
-//       <div>
-//         <table className='w-full max-w-4xl bg-white border border-gray-200 max-sm:text-sm'>
-//           <thead>
-//             <tr className='border-b'>
-//               <th className='py-2 px-4 text-left'>#</th>
-//               <th className='py-2 px-4 text-left'>User name</th>
-//               <th className='py-2 px-4 text-left max-sm:hidden'>Job Title</th>
-//               <th className='py-2 px-4 text-left max-sm:hidden'>Location</th>
-//               <th className='py-2 px-4 text-left'>Resume</th>
-//               <th className='py-2 px-4 text-left'>Action</th>
-//             </tr>
-//           </thead>
-//           <tbody>
-//             {applicants.filter(item => item.jobId && item.userId).map((applicant, index) => (
-//               <tr key={index} className='text-gray-700'>
-//                 <td className='py-2 px-4 border-b text-center'>{index + 1}</td>
-//                 <td className='py-2 px-4 border-b text-center flex items-center'>
-//                   <img className='w-10 h-10 rounded-full mr-3 max-sm:hidden' src={applicant.userId.image} alt="" />
-//                   <span>{applicant.userId.name}</span>
-//                 </td>
-//                 <td className='py-2 px-4 border-b max-sm:hidden'>{applicant.jobId.title}</td>
-//                 <td className='py-2 px-4 border-b max-sm:hidden'>{applicant.jobId.location}</td>
-//                 <td className='py-2 px-4 border-b'>
-//                   <a href={applicant.userId.resume} target='_blank'
-//                     className='bg-blue-50 text-blue-400 px-3 py-1 rounded inline-flex gap-2 items-center'
-//                   >
-//                     Resume <img src={assets.resume_download_icon} alt="" />
-//                   </a>
-//                 </td>
-//                 <td className='py-2 px-4 border-b relative'>
-//                   {applicant.status === "Pending"
-//                     ? <div className='relative inline-block text-left group'>
-//                       <button className='text-gray-500 action-button'>...</button>
-//                       <div className='z-10 hidden absolute right-0 md:left-0 top-0 mt-2 w-32 bg-white border border-gray-200 rounded shadow group-hover:block'>
-//                         <button onClick={() => changeJobApplicationStatus(applicant._id, 'Accepted')} className='block w-full text-left px-4 py-2 text-blue-500 hover:bg-gray-100'>Accept</button>
-//                         <button onClick={() => changeJobApplicationStatus(applicant._id, 'Rejected')} className='block w-full text-left px-4 py-2 text-red-500 hover:bg-gray-100'>Reject</button>
-//                       </div>
-//                     </div>
-//                     : <div>{applicant.status}</div>
-//                   }
-
-//                 </td>
-//               </tr>
-//             ))}
-//           </tbody>
-//         </table>
-//       </div>
-//     </div>
-//   ) : <Loading />
-// }
-
-// export default ViewApplications
-
-import { useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { assets } from '../assets/assets'
+import { AppContext } from '../context/AppContext'
+import axios from 'axios'
 import { toast } from 'react-toastify'
 import Loading from '../components/Loading'
-import { viewApplicationsPageData } from '../assets/assets'
 
 const ViewApplications = () => {
 
-  const [applicants, setApplicants] = useState(viewApplicationsPageData)
+  const { backendUrl, companyToken } = useContext(AppContext)
 
-  // Function to Update Job Applications Status 
-  const changeJobApplicationStatus = (id, status) => {
+  const [applicants, setApplicants] = useState([])
+  const [openMenu, setOpenMenu] = useState(null)
+
+  const fetchCompanyJobApplications = async () => {
     try {
 
-      const updatedApplicants = applicants.map(applicant =>
-        applicant._id === id ? { ...applicant, status } : applicant
+      const { data } = await axios.get(
+        backendUrl + '/api/company/applicants',
+        { headers: { token: companyToken } }
       )
 
-      setApplicants(updatedApplicants)
-      toast.success("Application status updated")
+      if (data.success) {
+        setApplicants(data.applications ? data.applications.reverse() : [])
+      } else {
+        toast.error(data.message)
+        setApplicants([])
+      }
+
+    } catch (error) {
+      toast.error(error.message)
+      setApplicants([])
+    }
+  }
+
+  // change status
+  const changeJobApplicationStatus = async (id, status) => {
+    try {
+
+      const { data } = await axios.post(
+        backendUrl + '/api/company/change-status',
+        { id, status },
+        { headers: { token: companyToken } }
+      )
+
+      if (data.success) {
+        toast.success("Status updated")
+        setOpenMenu(null)
+        fetchCompanyJobApplications()
+      } else {
+        toast.error(data.message)
+      }
 
     } catch (error) {
       toast.error(error.message)
     }
   }
 
-  return applicants ? applicants.length === 0 ? (
-    <div className='flex items-center justify-center h-[70vh]'>
-      <p className='text-xl sm:text-2xl'>No Applications Available</p>
-    </div>
-  ) : (
-    <div className='container mx-auto p-4'>
-      <div>
-        <table className='w-full max-w-4xl bg-white border border-gray-200 max-sm:text-sm'>
-          <thead>
-            <tr className='border-b'>
-              <th className='py-2 px-4 text-left'>#</th>
-              <th className='py-2 px-4 text-left'>User name</th>
-              <th className='py-2 px-4 text-left max-sm:hidden'>Job Title</th>
-              <th className='py-2 px-4 text-left max-sm:hidden'>Location</th>
-              <th className='py-2 px-4 text-left'>Resume</th>
-              <th className='py-2 px-4 text-left'>Action</th>
+  useEffect(() => {
+    if (companyToken) {
+      fetchCompanyJobApplications()
+    }
+  }, [companyToken])
+
+  if (!applicants) return <Loading />
+
+  if (applicants.length === 0) {
+    return (
+      <div className='flex items-center justify-center h-[70vh]'>
+        <p className='text-2xl font-semibold text-gray-500'>
+          No Applications Available
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className='container mx-auto px-4 py-8'>
+
+      <h2 className='text-3xl font-bold text-gray-800 mb-6'>
+        Job Applications
+      </h2>
+
+      <div className='bg-white rounded-2xl shadow-md border'>
+        <table className='w-full text-sm'>
+
+          <thead className='bg-gray-50 text-gray-600 uppercase tracking-wider text-xs'>
+            <tr>
+              <th className='py-4 px-6 text-left'>#</th>
+              <th className='py-4 px-6 text-left'>Candidate</th>
+              <th className='py-4 px-6 text-left max-sm:hidden'>Job</th>
+              <th className='py-4 px-6 text-left max-sm:hidden'>Location</th>
+              <th className='py-4 px-6 text-left'>Resume</th>
+              <th className='py-4 px-6 text-left'>Status</th>
             </tr>
           </thead>
-          <tbody>
-            {applicants.map((applicant, index) => (
-              <tr key={index} className='text-gray-700'>
-                <td className='py-2 px-4 border-b text-center'>{index + 1}</td>
 
-                <td className='py-2 px-4 border-b text-center flex items-center'>
-                  <img className='w-10 h-10 rounded-full mr-3 max-sm:hidden' src={applicant.imgSrc} alt="" />
-                  <span>{applicant.name}</span>
-                </td>
+          <tbody className='divide-y'>
+            {applicants
+              .filter(item => item.jobId && item.userId)
+              .map((applicant, index) => (
 
-                <td className='py-2 px-4 border-b max-sm:hidden'>{applicant.jobTitle}</td>
+                <tr key={applicant._id} className='hover:bg-gray-50 transition'>
 
-                <td className='py-2 px-4 border-b max-sm:hidden'>{applicant.location}</td>
+                  <td className='py-4 px-6 font-medium text-gray-500'>
+                    {index + 1}
+                  </td>
 
-                <td className='py-2 px-4 border-b'>
-                  <a href="#" className='bg-blue-50 text-blue-400 px-3 py-1 rounded inline-flex gap-2 items-center'>
-                    Resume <img src={assets.resume_download_icon} alt="" />
-                  </a>
-                </td>
+                  <td className='py-4 px-6 flex items-center gap-3'>
+                    <img
+                      className='w-11 h-11 rounded-full object-cover border'
+                      src={applicant.userId.image}
+                      alt=""
+                    />
+                    <p className='font-semibold text-gray-800'>
+                      {applicant.userId.name}
+                    </p>
+                  </td>
 
-                <td className='py-2 px-4 border-b relative'>
-                  {applicant.status === "Accepted" || applicant.status === "Rejected"
-                    ? <div>{applicant.status}</div>
-                    : <div className='relative inline-block text-left group'>
-                        <button className='text-gray-500 action-button'>...</button>
-                        <div className='z-10 hidden absolute right-0 md:left-0 top-0 mt-2 w-32 bg-white border border-gray-200 rounded shadow group-hover:block'>
-                          <button
-                            onClick={() => changeJobApplicationStatus(applicant._id, 'Accepted')}
-                            className='block w-full text-left px-4 py-2 text-blue-500 hover:bg-gray-100'
-                          >
-                            Accept
-                          </button>
-                          <button
-                            onClick={() => changeJobApplicationStatus(applicant._id, 'Rejected')}
-                            className='block w-full text-left px-4 py-2 text-red-500 hover:bg-gray-100'
-                          >
-                            Reject
-                          </button>
-                        </div>
+                  <td className='py-4 px-6 text-gray-600 max-sm:hidden'>
+                    {applicant.jobId.title}
+                  </td>
+
+                  <td className='py-4 px-6 text-gray-500 max-sm:hidden'>
+                    {applicant.jobId.location}
+                  </td>
+
+                  <td className='py-4 px-6'>
+                    <a
+                      href={applicant.userId.resume}
+                      target='_blank'
+                      className='inline-flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-blue-100 transition'
+                    >
+                      View
+                      <img className='w-4' src={assets.resume_download_icon} alt="" />
+                    </a>
+                  </td>
+
+                  <td className='py-4 px-6 relative'>
+
+                    {applicant.status === "Pending" ? (
+
+                      <div className='relative inline-block'>
+
+                        <button
+                          onClick={() =>
+                            setOpenMenu(openMenu === applicant._id ? null : applicant._id)
+                          }
+                          className='px-3 py-1.5 border rounded-lg text-gray-600 hover:bg-gray-100 transition'
+                        >
+                          Action
+                        </button>
+
+                        {openMenu === applicant._id && (
+                          <div className='absolute right-0 mt-2 w-36 bg-white border rounded-xl shadow-lg overflow-hidden z-50'>
+
+                            <button
+                              onClick={() =>
+                                changeJobApplicationStatus(applicant._id, 'Accepted')
+                              }
+                              className='w-full text-left px-4 py-2 text-green-600 hover:bg-green-50'
+                            >
+                              Accept
+                            </button>
+
+                            <button
+                              onClick={() =>
+                                changeJobApplicationStatus(applicant._id, 'Rejected')
+                              }
+                              className='w-full text-left px-4 py-2 text-red-600 hover:bg-red-50'
+                            >
+                              Reject
+                            </button>
+
+                          </div>
+                        )}
+
                       </div>
-                  }
-                </td>
 
-              </tr>
-            ))}
+                    ) : (
+
+                      <span
+                        className={`px-4 py-1.5 rounded-full text-xs font-semibold
+                          ${
+                            applicant.status === 'Accepted'
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-red-100 text-red-600'
+                          }`}
+                      >
+                        {applicant.status}
+                      </span>
+
+                    )}
+
+                  </td>
+
+                </tr>
+
+              ))}
           </tbody>
+
         </table>
       </div>
+
     </div>
-  ) : <Loading />
+  )
 }
 
 export default ViewApplications

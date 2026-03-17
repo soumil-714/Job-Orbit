@@ -1,24 +1,50 @@
-import { assets } from '../assets/assets'
+import { useClerk } from '@clerk/clerk-react'
+import { useContext } from 'react'
+import { AppContext } from '../context/AppContext'
 
 const AppDownload = () => {
-    return (
-        <div className='container px-4 2xl:px-20 mx-auto my-20'>
-            <div className='relative bg-gradient-to-r from-violet-50 to-purple-50 p-12 sm:p-24 lg:p-32 rounded-lg'>
-                <div>
-                    <h1 className='text-2xl sm:text-4xl font-bold mb-8 max-w-md'>Download Mobile App For Better Experience</h1>
-                    <div className='flex gap-4'>
-                        <a href="#" className='inline-block'>
-                            <img className='h-12' src={assets.play_store} alt="" />
-                        </a>
-                        <a href="#" className='inline-block'>
-                            <img className='h-12' src={assets.app_store} alt="" />
-                        </a>
-                    </div>
-                </div>
-                <img className='absolute w-80 right-0 bottom-0 mr-32 max-lg:hidden' src={assets.app_main_img} alt="" />
-            </div>
+
+  const { openSignIn } = useClerk()
+  const { setShowRecruiterLogin } = useContext(AppContext)
+
+  return (
+    <div className="bg-indigo-600 mt-20">
+
+      <div className="max-w-6xl mx-auto px-6 py-16 text-center text-white">
+
+        <h2 className="text-3xl md:text-4xl font-bold">
+          Ready to take the next step in your career?
+        </h2>
+
+        <p className="mt-4 text-white/90 max-w-2xl mx-auto">
+          Create your profile, upload your resume, and apply to thousands of
+          opportunities from top companies worldwide.
+        </p>
+
+        <div className="mt-8 flex justify-center gap-4 flex-wrap">
+
+          {/* USER LOGIN */}
+          <button
+            onClick={() => openSignIn()}
+            className="bg-white text-indigo-600 font-semibold px-8 py-3 rounded-xl hover:bg-gray-100 transition"
+          >
+            Get Started
+          </button>
+
+          {/* RECRUITER LOGIN */}
+          <button
+            onClick={() => setShowRecruiterLogin(true)}
+            className="border border-white px-8 py-3 rounded-xl font-semibold hover:bg-white hover:text-indigo-600 transition"
+          >
+            Post a Job
+          </button>
+
         </div>
-    )
+
+      </div>
+
+    </div>
+  )
 }
 
 export default AppDownload

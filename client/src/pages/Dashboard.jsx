@@ -29,7 +29,7 @@ const Dashboard = () => {
             {/* Navbar for Recuriter Panel */}
             <div className='shadow py-4'>
                 <div className='px-5 flex justify-between items-center'>
-                    <img onClick={e => navigate('/')} className='max-sm:w-32 cursor-pointer' src={assets.logo} alt="" />
+                    <img onClick={e => navigate('/')} className='cursor-pointer w-36 sm:w-44 md:w-52' src={assets.job_orbit_logo} alt="" />
                     {companyData && (
                         <div className='flex items-center gap-3'>
                             <p className='max-sm:hidden'>Welcome, {companyData.name}</p>

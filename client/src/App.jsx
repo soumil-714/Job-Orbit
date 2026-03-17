@@ -20,7 +20,14 @@ const App = () => {
   return (
     <div>
       {showRecruiterLogin && <RecruiterLogin />}
-      <ToastContainer />
+      <ToastContainer
+          position="top-right"
+          autoClose={750}   
+          hideProgressBar={false}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+        />
       <Routes>
         <Route path='/' element={<Home />} />
         <Route path='/apply-job/:id' element={<ApplyJob />} />
