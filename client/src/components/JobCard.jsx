@@ -5,31 +5,21 @@ const JobCard = ({ job }) => {
   const navigate = useNavigate()
 
   return (
-    <div className="
-      group bg-white rounded-2xl border border-slate-200
-      shadow-sm hover:shadow-xl hover:-translate-y-1
-      transition duration-300 p-6 flex flex-col
-    ">
+    <div className="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 p-6 flex flex-col">
 
-      {/* header */}
       <div className="flex items-center justify-between">
-        <img
-          className="h-10 object-contain"
-          src={job.companyId?.image}
-          alt=""
-        />
+        <img className="h-10 object-contain" src={job.companyId?.image} alt="" />
 
         <span className="text-xs font-semibold bg-sky-50 text-sky-700 px-3 py-1 rounded-full">
-          {job.salary ? `₹${job.salary}/mo` : 'Salary'}
+          ₹{job.salary}
+          {job.salaryType === "Monthly" ? "/month" : "/year"}
         </span>
       </div>
 
-      {/* title */}
       <h3 className="mt-5 text-lg font-semibold text-slate-800 line-clamp-2">
         {job.title}
       </h3>
 
-      {/* tags */}
       <div className="flex flex-wrap gap-2 mt-4 text-xs">
         <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full font-medium">
           {job.location}
@@ -39,14 +29,11 @@ const JobCard = ({ job }) => {
           {job.level}
         </span>
 
-        {job.category && (
-          <span className="bg-sky-50 text-sky-700 px-3 py-1 rounded-full font-medium">
-            {job.category}
-          </span>
-        )}
+        <span className="bg-green-50 text-green-700 px-3 py-1 rounded-full font-medium">
+          {job.jobType}
+        </span>
       </div>
 
-      {/* description */}
       <p
         className="text-slate-500 text-sm mt-4 line-clamp-3"
         dangerouslySetInnerHTML={{
@@ -54,7 +41,6 @@ const JobCard = ({ job }) => {
         }}
       ></p>
 
-      {/* actions */}
       <div className="mt-auto pt-6 flex gap-3">
 
         <button
@@ -62,11 +48,7 @@ const JobCard = ({ job }) => {
             navigate(`/apply-job/${job._id}`)
             scrollTo(0, 0)
           }}
-          className="
-            flex-1 bg-indigo-600 hover:bg-indigo-700
-            text-white py-2.5 rounded-lg font-semibold
-            transition
-          "
+          className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-lg font-semibold"
         >
           Apply
         </button>
@@ -76,11 +58,7 @@ const JobCard = ({ job }) => {
             navigate(`/apply-job/${job._id}`)
             scrollTo(0, 0)
           }}
-          className="
-            flex-1 border border-slate-300 hover:border-indigo-500
-            hover:text-indigo-600 py-2.5 rounded-lg font-semibold
-            transition
-          "
+          className="flex-1 border border-slate-300 hover:border-indigo-500 hover:text-indigo-600 py-2.5 rounded-lg font-semibold"
         >
           Details
         </button>

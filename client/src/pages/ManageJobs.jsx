@@ -14,10 +14,8 @@ const ManageJobs = () => {
 
   const { backendUrl, companyToken, fetchJobs } = useContext(AppContext)
 
-  // ✅ Fetch Company Jobs
   const fetchCompanyJobs = async () => {
     try {
-
       const { data } = await axios.get(
         backendUrl + '/api/company/list-jobs',
         { headers: { token: companyToken } }
@@ -36,7 +34,6 @@ const ManageJobs = () => {
     }
   }
 
-  // ✅ Change Visibility API
   const changeJobVisiblity = async (id) => {
     try {
 
@@ -46,10 +43,8 @@ const ManageJobs = () => {
         { headers: { token: companyToken } }
       )
 
-      if (data.success) {
-        toast.success(data.message || "Job Status Updated")
-        return true
-      } else {
+      if (data.success) return true
+      else {
         toast.error(data.message)
         return false
       }
@@ -60,10 +55,38 @@ const ManageJobs = () => {
     }
   }
 
-  useEffect(() => {
-    if (companyToken) {
-      fetchCompanyJobs()
+  // ⭐ DELETE FUNCTION
+  const deleteJob = async (id) => {
+
+    if (!window.confirm("Delete this job permanently?")) return
+
+    try {
+
+      const { data } = await axios.post(
+        backendUrl + '/api/company/delete-job',
+        { id },
+        { headers: { token: companyToken } }
+      )
+
+      if (data.success) {
+        toast.success(data.message)
+
+        // remove from UI instantly
+        setJobs(prev => prev.filter(j => j._id !== id))
+
+        await fetchJobs()
+
+      } else {
+        toast.error(data.message)
+      }
+
+    } catch (error) {
+      toast.error(error.message)
     }
+  }
+
+  useEffect(() => {
+    if (companyToken) fetchCompanyJobs()
   }, [companyToken])
 
   if (jobs === null) return <Loading />
@@ -88,7 +111,7 @@ const ManageJobs = () => {
 
         <button
           onClick={() => navigate('/dashboard/add-job')}
-          className='bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2.5 rounded-xl shadow transition'
+          className='bg-blue-600 text-white px-5 py-2.5 rounded-xl'
         >
           + Add Job
         </button>
@@ -98,52 +121,52 @@ const ManageJobs = () => {
         <div className='overflow-x-auto'>
           <table className='w-full text-sm'>
 
-            <thead className='bg-gray-50 text-gray-600 uppercase tracking-wider text-xs'>
+            <thead className='bg-gray-50 text-xs uppercase'>
               <tr>
-                <th className='py-4 px-6 text-left max-sm:hidden'>#</th>
-                <th className='py-4 px-6 text-left'>Job</th>
-                <th className='py-4 px-6 text-left max-sm:hidden'>Date</th>
-                <th className='py-4 px-6 text-left max-sm:hidden'>Location</th>
-                <th className='py-4 px-6 text-center'>Applicants</th>
-                <th className='py-4 px-6 text-left'>Visibility</th>
+                <th className='py-4 px-6'>#</th>
+                <th className='py-4 px-6'>Job</th>
+                <th className='py-4 px-6'>Type</th>
+                <th className='py-4 px-6'>Salary</th>
+                <th className='py-4 px-6'>Date</th>
+                <th className='py-4 px-6'>Applicants</th>
+                <th className='py-4 px-6'>Visibility</th>
+                <th className='py-4 px-6'>Delete</th>
               </tr>
             </thead>
 
-            <tbody className='divide-y'>
+            <tbody>
               {jobs.map((job, index) => (
 
-                <tr key={job._id} className='hover:bg-gray-50 transition'>
+                <tr key={job._id} className='border-t'>
 
-                  <td className='py-4 px-6 text-gray-500 max-sm:hidden'>
-                    {index + 1}
-                  </td>
+                  <td className='py-4 px-6'>{index + 1}</td>
 
-                  <td className='py-4 px-6 font-semibold text-gray-800'>
+                  <td className='py-4 px-6 font-semibold'>
                     {job.title}
                   </td>
 
-                  <td className='py-4 px-6 text-gray-500 max-sm:hidden'>
+                  <td className='py-4 px-6'>
+                    {job.jobType}
+                  </td>
+
+                  <td className='py-4 px-6'>
+                    ₹{job.salary} / {job.salaryType === "Monthly" ? "mo" : "yr"}
+                  </td>
+
+                  <td className='py-4 px-6'>
                     {moment(job.date).format('ll')}
                   </td>
 
-                  <td className='py-4 px-6 text-gray-500 max-sm:hidden'>
-                    {job.location}
+                  <td className='py-4 px-6'>
+                    {job.applicants}
                   </td>
 
-                  <td className='py-4 px-6 text-center'>
-                    <span className='bg-blue-50 text-blue-600 font-medium px-3 py-1 rounded-full text-xs'>
-                      {job.applicants}
-                    </span>
-                  </td>
-
-                  {/* ✅ TOGGLE WITH GLOBAL REFRESH */}
-                  <td className="py-4 px-6">
+                  <td className='py-4 px-6'>
                     <button
                       onClick={async () => {
 
                         const oldVisible = job.visible
 
-                        // optimistic UI
                         setJobs(prev =>
                           prev.map(j =>
                             j._id === job._id
@@ -154,13 +177,7 @@ const ManageJobs = () => {
 
                         const success = await changeJobVisiblity(job._id)
 
-                        if (success) {
-
-                          await fetchCompanyJobs()
-                          await fetchJobs()     // ⭐ GLOBAL REFRESH
-
-                        } else {
-
+                        if (!success) {
                           setJobs(prev =>
                             prev.map(j =>
                               j._id === job._id
@@ -171,10 +188,19 @@ const ManageJobs = () => {
                         }
 
                       }}
-                      className={`w-12 h-7 flex items-center rounded-full p-1 transition duration-300
-                        ${job.visible ? "bg-green-500 justify-end" : "bg-gray-300 justify-start"}`}
+                      className={`w-12 h-7 flex items-center rounded-full p-1
+                      ${job.visible ? "bg-green-500 justify-end" : "bg-gray-300"}`}
                     >
-                      <div className="w-5 h-5 bg-white rounded-full shadow transition"></div>
+                      <div className='w-5 h-5 bg-white rounded-full'></div>
+                    </button>
+                  </td>
+
+                  <td className='py-4 px-6'>
+                    <button
+                      onClick={() => deleteJob(job._id)}
+                      className='bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg text-sm'
+                    >
+                      Delete
                     </button>
                   </td>
 
