@@ -5,12 +5,11 @@ import generateToken from "../utils/generateToken.js";
 import Job from "../models/Job.js";
 import JobApplication from "../models/JobApplication.js";
 
-// Register a New Company
 
-export const registerCompany = async(req,res)=>{
+// Register Company
+export const registerCompany = async (req, res) => {
 
     const { name, email, password } = req.body
-
     const imageFile = req.file;
 
     if (!name || !email || !password || !imageFile) {
@@ -20,7 +19,6 @@ export const registerCompany = async(req,res)=>{
     try {
 
         const companyExists = await Company.findOne({ email })
-
         if (companyExists) {
             return res.json({ success: false, message: 'Company already registered' })
         }
@@ -36,6 +34,7 @@ export const registerCompany = async(req,res)=>{
             password: hashPassword,
             image: imageUpload.secure_url
         })
+
         res.json({
             success: true,
             company: {
@@ -52,105 +51,108 @@ export const registerCompany = async(req,res)=>{
     }
 }
 
-// Company Login
-export const loginCompany= async (req,res) => {
+
+// Login Company
+export const loginCompany = async (req, res) => {
+
     const { email, password } = req.body
 
     try {
 
         const company = await Company.findOne({ email })
 
-        if (await bcrypt.compare(password, company.password)) {
-
-            res.json({
-                success: true,
-                company: {
-                    _id: company._id,
-                    name: company.name,
-                    email: company.email,
-                    image: company.image
-                },
-                token: generateToken(company._id)
-            })
-
+        if (!company) {
+            return res.json({ success: false, message: 'Company not found' })
         }
-        else {
-            res.json({ success: false, message: 'Invalid email or password' })
+
+        const isMatch = await bcrypt.compare(password, company.password)
+
+        if (!isMatch) {
+            return res.json({ success: false, message: 'Invalid email or password' })
         }
+
+        res.json({
+            success: true,
+            company: {
+                _id: company._id,
+                name: company.name,
+                email: company.email,
+                image: company.image
+            },
+            token: generateToken(company._id)
+        })
 
     } catch (error) {
         res.json({ success: false, message: error.message })
     }
-
 }
 
 
-
-//  Get Company Data 
+// Get Company Data
 export const getCompanyData = async (req, res) => {
-
     try {
-
-        const company = req.company
-
-        res.json({ success: true, company })
-
+        res.json({ success: true, company: req.company })
     } catch (error) {
-        res.json({
-            success: false, message: error.message
-        })
+        res.json({ success: false, message: error.message })
     }
-
 }
 
-// post a new job
 
+// ⭐⭐⭐ POST JOB (UPDATED FOR INTERNSHIP FEATURE)
 export const postJob = async (req, res) => {
 
-    const { title, description, location, salary, level, category } = req.body
-
-    const companyId = req.company._id
-
     try {
 
-        const newJob = new Job({
+        const {
             title,
             description,
             location,
             salary,
-            companyId,
-            date: Date.now(),
             level,
-            category
+            category,
+            jobType,
+            salaryType
+        } = req.body
+
+        const companyId = req.company._id
+
+        const newJob = await Job.create({
+            title,
+            description,
+            location,
+            salary,
+            level,
+            category,
+            jobType,
+            salaryType,
+            companyId,
+            date: Date.now()
         })
 
-        await newJob.save()
-
-        res.json({ success: true, newJob })
+        res.json({
+            success: true,
+            message: "Job Posted Successfully",
+            job: newJob
+        })
 
     } catch (error) {
-
         res.json({ success: false, message: error.message })
-
     }
-
-
 }
 
-// Get Company Job Applicants
 
+// Get Company Applicants
 export const getCompanyJobApplicants = async (req, res) => {
     try {
 
         const companyId = req.company._id
 
-        // Find job applications for the user and populate related data
         const applications = await JobApplication.find({ companyId })
             .populate('userId', 'name image resume')
             .populate('jobId', 'title location category level salary')
             .exec()
 
-        return res.json({ success: true, applications })
+        res.json({ success: true, applications })
 
     } catch (error) {
         res.json({ success: false, message: error.message })
@@ -158,7 +160,7 @@ export const getCompanyJobApplicants = async (req, res) => {
 }
 
 
-// Get Company Posted Jobs
+// Get Company Posted Jobs ⭐ FIXED BUG
 export const getCompanyPostedJobs = async (req, res) => {
     try {
 
@@ -166,13 +168,24 @@ export const getCompanyPostedJobs = async (req, res) => {
 
         const jobs = await Job.find({ companyId })
 
-        // Adding No. of applicants info in data
-        const jobsData = await Promise.all(jobs.map(async (job) => {
-            const applicants = await JobApplication.find({ jobId: job._id });
-            return { ...job.toObject(), applicants: applicants.length }
-        }))
+        const jobsData = await Promise.all(
+            jobs.map(async (job) => {
 
-        res.json({ success: true, jobsData:jobs })
+                const applicants = await JobApplication.countDocuments({
+                    jobId: job._id
+                })
+
+                return {
+                    ...job.toObject(),
+                    applicants
+                }
+            })
+        )
+
+        res.json({
+            success: true,
+            jobsData
+        })
 
     } catch (error) {
         res.json({ success: false, message: error.message })
@@ -180,44 +193,66 @@ export const getCompanyPostedJobs = async (req, res) => {
 }
 
 
-//  Change Job Application Status
+// Change Application Status
 export const ChangeJobApplicationsStatus = async (req, res) => {
-
     try {
 
         const { id, status } = req.body
 
-        // Find Job application and update status
-        await JobApplication.findOneAndUpdate({ _id: id }, { status })
+        await JobApplication.findByIdAndUpdate(id, { status })
 
         res.json({ success: true, message: 'Status Changed' })
 
     } catch (error) {
-
         res.json({ success: false, message: error.message })
-
     }
 }
 
-// Change Visibility
+
+// Change Job Visibility
 export const changeVisiblity = async (req, res) => {
     try {
 
         const { id } = req.body
-
         const companyId = req.company._id
 
         const job = await Job.findById(id)
 
-        if (companyId.toString() === job.companyId.toString()) {
+        if (job && job.companyId.toString() === companyId.toString()) {
             job.visible = !job.visible
+            await job.save()
         }
-
-        await job.save()
 
         res.json({ success: true, job })
 
     } catch (error) {
         res.json({ success: false, message: error.message })
     }
+};
+
+// Delete Job from ManageJob
+
+export const deleteJob = async (req, res) => {
+  try {
+
+    const { id } = req.body
+    const companyId = req.company._id
+
+    const job = await Job.findById(id)
+
+    if (!job) {
+      return res.json({ success: false, message: "Job not found" })
+    }
+
+    if (job.companyId.toString() !== companyId.toString()) {
+      return res.json({ success: false, message: "Unauthorized" })
+    }
+
+    await Job.findByIdAndDelete(id)
+
+    res.json({ success: true, message: "Job Deleted" })
+
+  } catch (error) {
+    res.json({ success: false, message: error.message })
+  }
 }
